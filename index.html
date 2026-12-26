@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Study Desk</title>
+<style>
+:root{--bg:#f7f8fa;--surface:#fff;--surface2:#f0f2f6;--fg:#171b22;--muted:#667085;--border:#e3e7ee;--accent:#2563eb;--up:#0f9d58;--down:#d92d20;--warn:#b54708;--radius:14px;--font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#101318;--surface:#181d25;--surface2:#222a35;--fg:#edf1f7;--muted:#98a4b5;--border:#2b3543;--accent:#5b93ff;--up:#3ddc97;--down:#ff6b6b;--warn:#fdb022}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;letter-spacing:-.02em;margin:0}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:650}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sub{color:var(--muted);font-size:12px}
+.btn{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--fg);font:inherit;font-size:13px;font-weight:550;padding:8px 13px;border-radius:9px;cursor:pointer}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;padding:11px;font-size:15px}
+.btn.primary:hover{filter:brightness(1.07)}
+input[type=password]{width:100%;padding:11px 13px;font:15px var(--mono);border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--fg);outline:none}
+input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+section{margin-bottom:20px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+.coin{padding:14px}
+.coin .sym{font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:baseline}
+.coin .price{font:600 22px/1.25 var(--mono);letter-spacing:-.02em;margin:6px 0 2px}
+.coin .meta{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:8px}
+.up{color:var(--up)}.down{color:var(--down)}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+.scroll{overflow-x:auto}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.kpi .label{color:var(--muted);font-size:12px}
+.kpi .value{font:600 19px/1.35 var(--mono);margin-top:4px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--muted)}
+.badge.armed{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
+.badge.triggered{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.lock .card{width:100%;max-width:360px;padding:26px}
+.lock p{color:var(--muted);font-size:13px;margin:8px 0 18px}
+.err{color:var(--down);font-size:13px;min-height:20px;margin:10px 0 0}
+.prose{font-size:14px}
+.prose p{margin:0 0 10px}
+.prose ul{margin:0 0 10px;padding-left:20px}
+.prose li{margin:4px 0}
+.prose a{color:var(--accent);text-decoration:none}
+.prose a:hover{text-decoration:underline}
+details{border-bottom:1px solid var(--border);padding:10px 0}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+details .prose{margin-top:10px}
+.foot{color:var(--muted);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="lock" class="lock">
+  <div class="card">
+    <h1>Crypto Study Desk</h1>
+    <p>Private workspace. Your brief, journal and alert levels are encrypted — enter your passphrase to unlock.</p>
+    <input id="pass" type="password" placeholder="Passphrase" autocomplete="off" spellcheck="false">
+    <p><button id="unlock" class="btn primary" type="button">Unlock</button></p>
+    <div id="err" class="err" role="alert"></div>
+  </div>
+</div>
+
+<div id="desk" class="wrap" hidden>
+  <header>
+    <div><h1>Crypto Study Desk</h1><div class="sub" id="stamp">Loading…</div></div>
+    <div style="display:flex;gap:8px"><button id="refresh" class="btn" type="button">Refresh</button><button id="lockbtn" class="btn" type="button">Lock</button></div>
+  </header>
+
+  <section><h2>Watchlist · live</h2><div id="coins" class="grid"></div></section>
+
+  <section><h2>Derivatives · OKX</h2><div class="card scroll">
+    <table><thead><tr><th>Coin</th><th class="num">Funding</th><th class="num">Next funding</th><th class="num">Open interest</th></tr></thead><tbody id="deriv"></tbody></table>
+    <div id="depth" class="foot" style="margin-top:10px"></div>
+  </div></section>
+
+  <section><h2>DeFi · DefiLlama</h2>
+    <div class="kpis" id="defiKpis" style="margin-bottom:10px"></div>
+    <div class="card"><table><thead><tr><th>Top chains by TVL</th><th class="num">TVL</th></tr></thead><tbody id="chains"></tbody></table></div>
+  </section>
+
+  <section><h2>Price alerts</h2><div class="card scroll">
+    <table><thead><tr><th>Coin</th><th class="num">Above</th><th class="num">Below</th><th>State</th></tr></thead><tbody id="alerts"></tbody></table>
+    <div id="alertNote" class="foot" style="margin-top:10px"></div>
+  </div></section>
+
+  <section><h2>Latest brief</h2><div class="card"><div id="brief" class="prose"></div></div></section>
+  <section><h2>Journal</h2><div class="card" id="journal"></div></section>
+  <div class="foot">Live market data refreshes every 60 seconds directly in your browser. Brief, journal and alert levels sync from your PC. Nothing is stored on this site.</div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const COINS = {BTC:'BTC-USDT-SWAP', ETH:'ETH-USDT-SWAP', SOL:'SOL-USDT-SWAP', BNB:'BNB-USDT-SWAP'};
+  let desk = null, passInSession = sessionStorage.getItem('csd_pass') || '';
+
+  const b64dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const usd = n => n == null || isNaN(n) ? '—' : '$' + Number(n).toLocaleString('en-US',{maximumFractionDigits: n < 10 ? 2 : 0});
+  const compact = n => n == null || isNaN(n) ? '—' : '$' + (n >= 1e9 ? (n/1e9).toFixed(2)+'B' : n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n.toFixed(0));
+  const pct = n => n == null || isNaN(n) ? '—' : (n >= 0 ? '+' : '') + Number(n).toFixed(2) + '%';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const linkify = s => esc(s).replace(/https?:\/\/[^\s<)]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+
+  function prose(md){
+    const lines = String(md || '').split(/\n/);
+    let out = '', inList = false;
+    const close = () => { if (inList) { out += '</ul>'; inList = false; } };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) { close(); continue; }
+      if (/^[-*] /.test(line)) {
+        if (!inList) { out += '<ul>'; inList = true; }
+        out += `<li>${linkify(line.replace(/^[-*] /,''))}</li>`;
+      } else { close(); out += `<p>${linkify(line.replace(/^\*\*|\*\*$/g,''))}</p>`; }
+    }
+    close();
+    return out || '<p class="muted">No entries yet.</p>';
+  }
+
+  async function decryptEnvelope(pass){
+    const r = await fetch('data/desk.enc?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) throw new Error('Could not load desk data (' + r.status + ')');
+    const env = await r.json();
+    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      {name:'PBKDF2', salt:b64dec(env.salt), iterations:env.iterations || 210000, hash:'SHA-256'},
+      km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt(
+      {name:'AES-GCM', iv:b64dec(env.iv), tag:b64dec(env.tag)}, key, b64dec(env.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  async function getJSON(url){
+    const r = await fetch(url, {cache:'no-store'});
+    if (!r.ok) throw new Error(url.split('?')[0] + ' → ' + r.status);
+    return r.json();
+  }
+
+  function renderDesk(){
+    const keys = Object.keys(desk.alerts.coins || {});
+    const ids = keys.map(k => desk.alerts.coins[k].coingecko_id || k.toLowerCase()).join(',');
+
+    $('alerts').innerHTML = keys.map(k => {
+      const a = desk.alerts.coins[k], st = (desk.alerts.state || {})[k];
+      const state = st && st.triggered ? '<span class="badge triggered">triggered</span>' : '<span class="badge armed">armed</span>';
+      return `<tr><td><b>${esc(k)}</b></td><td class="num">${usd(a.above)}</td><td class="num">${usd(a.below)}</td><td>${state}</td></tr>`;
+    }).join('') || '<tr><td class="muted">No alert levels set.</td></tr>';
+    $('alertNote').textContent = `Hysteresis ${desk.alerts.hysteresis_pct ?? 0.5}% · checked hourly on your PC · synced ${new Date(desk.updated).toLocaleString()}`;
+
+    $('brief').innerHTML = `<p><b>${esc(desk.latestBrief?.heading || '')}</b></p>` + prose(desk.latestBrief?.body || '');
+    $('journal').innerHTML = (desk.journal || []).map((s, i) =>
+      `<details ${i === 0 ? 'open' : ''}><summary>${esc(s.heading)}</summary><div class="prose">${prose(s.body)}</div></details>`
+    ).join('') || '<p class="muted">No journal entries yet.</p>';
+
+    const live = async () => {
+      $('stamp').textContent = 'Updating live data…';
+      const results = await Promise.allSettled([
+        getJSON('https://api.coingecko.com/api/v3/simple/price?ids=' + ids +
+          '&vs_currencies=usd&include_24h_change=true&include_market_cap=true&include_24h_vol=true'),
+        getJSON('https://api.llama.fi/v2/chains'),
+        getJSON('https://stablecoins.llama.fi/stablecoincharts/all'),
+        ...keys.flatMap(k => [
+          getJSON('https://www.okx.com/api/v5/public/funding-rate?instId=' + COINS[k]),
+          getJSON('https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=' + COINS[k]),
+        ]),
+        getJSON('https://www.okx.com/api/v5/market/books?instId=BTC-USDT&sz=5'),
+      ]);
+      const val = (i, fallback = null) => results[i]?.status === 'fulfilled' ? results[i].value : fallback;
+      const prices = val(0, {}) || {}, chains = val(1, []) || [], stable = val(2, []) || [];
+      const okx = {};
+      keys.forEach((k, j) => {
+        const f = val(3 + 2*j), o = val(4 + 2*j);
+        okx[k] = {
+          funding: f?.data?.[0] ? Number(f.data[0].fundingRate)*100 : null,
+          next: f?.data?.[0]?.fundingTime ? new Date(Number(f.data[0].fundingTime)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : null,
+          oi: o?.data?.[0] ? Number(o.data[0].oiUsd) : null,
+        };
+      });
+
+      $('coins').innerHTML = keys.map(k => {
+        const p = prices[desk.alerts.coins[k].coingecko_id || k.toLowerCase()] || {};
+        const chg = p.usd_24h_change;
+        const cls = chg > 0 ? 'up' : chg < 0 ? 'down' : 'muted';
+        return `<div class="card coin"><div class="sym"><span>${esc(k)}</span><span class="${cls}">${pct(chg)}</span></div>
+          <div class="price">${usd(p.usd)}</div>
+          <div class="meta"><span>Cap ${compact(p.usd_market_cap)}</span><span>Vol ${compact(p.usd_24h_vol)}</span></div></div>`;
+      }).join('');
+
+      $('deriv').innerHTML = keys.map(k => {
+        const d = okx[k] || {};
+        const f = d.funding;
+        return `<tr><td><b>${esc(k)}</b></td><td class="num ${f > 0 ? 'up' : f < 0 ? 'down' : ''}">${f == null ? '—' : (f >= 0 ? '+' : '') + f.toFixed(4) + '%'}</td>
+          <td class="num">${d.next || '—'}</td><td class="num">${compact(d.oi)}</td></tr>`;
+      }).join('');
+
+      const book = results[3 + 2*keys.length]?.value?.data?.[0];
+      if (book) {
+        const bids = book.bids.reduce((s,[p,q]) => s + Number(p)*Number(q), 0);
+        const asks = book.asks.reduce((s,[p,q]) => s + Number(p)*Number(q), 0);
+        const imb = (bids - asks) / (bids + asks);
+        $('depth').textContent = `BTC top-5 spot book: bid ${compact(bids)} vs ask ${compact(asks)} · imbalance ${imb.toFixed(2)} (${imb >= 0 ? 'bid-heavy' : 'ask-heavy'})`;
+      } else $('depth').textContent = 'BTC order book unavailable right now.';
+
+      const totalTvl = chains.reduce((s,c) => s + (c.tvl || 0), 0);
+      const supply = stable.length ? stable[stable.length-1]?.totalCirculatingUSD?.peggedUSD : null;
+      $('defiKpis').innerHTML = `<div class="card kpi"><div class="label">Total chain TVL</div><div class="value">${compact(totalTvl)}</div></div>
+        <div class="card kpi"><div class="label">Stablecoin supply</div><div class="value">${compact(supply)}</div></div>`;
+      $('chains').innerHTML = [...chains].sort((a,b) => (b.tvl||0) - (a.tvl||0)).slice(0,5)
+        .map(c => `<tr><td>${esc(c.name)}</td><td class="num">${compact(c.tvl)}</td></tr>`).join('');
+
+      const fails = results.filter(r => r.status === 'rejected').length;
+      $('stamp').textContent = `Live ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})} · desk synced ${new Date(desk.updated).toLocaleString()}` +
+        (fails ? ` · ${fails} feed(s) unavailable` : '');
+    };
+    await live();
+    clearInterval(window._csdTimer);
+    window._csdTimer = setInterval(live, 60000);
+  }
+
+  async function unlock(pass, remember){
+    $('err').textContent = '';
+    try {
+      desk = await decryptEnvelope(pass);
+      $('lock').hidden = true;
+      $('desk').hidden = false;
+      if (remember) sessionStorage.setItem('csd_pass', pass);
+      else sessionStorage.removeItem('csd_pass');
+      renderDesk();
+    } catch (e) {
+      $('err').textContent = 'Wrong passphrase or data unavailable. Try again.';
+    }
+  }
+
+  $('unlock').addEventListener('click', () => unlock($('pass').value.trim(), true));
+  $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') unlock($('pass').value.trim(), true); });
+  $('refresh').addEventListener('click', async () => {
+    try { desk = await decryptEnvelope(sessionStorage.getItem('csd_pass') || ''); renderDesk(); }
+    catch { $('err').textContent = 'Session expired — please unlock again.'; lockNow(); }
+  });
+  function lockNow(){
+    clearInterval(window._csdTimer);
+    desk = null;
+    sessionStorage.removeItem('csd_pass');
+    $('pass').value = '';
+    $('desk').hidden = true;
+    $('lock').hidden = false;
+    $('err').textContent = '';
+  }
+  $('lockbtn').addEventListener('click', lockNow);
+
+  if (passInSession) unlock(passInSession, true);
+  else $('pass').focus();
+})();
+</script>
+</body>
+</html>
