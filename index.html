@@ -146,7 +146,7 @@ details .prose{margin-top:10px}
     return r.json();
   }
 
-  function renderDesk(){
+  async function renderDesk(){
     const keys = Object.keys(desk.alerts.coins || {});
     const ids = keys.map(k => desk.alerts.coins[k].coingecko_id || k.toLowerCase()).join(',');
 
@@ -235,7 +235,7 @@ details .prose{margin-top:10px}
       $('desk').hidden = false;
       if (remember) sessionStorage.setItem('csd_pass', pass);
       else sessionStorage.removeItem('csd_pass');
-      renderDesk();
+      await renderDesk();
     } catch (e) {
       $('err').textContent = 'Wrong passphrase or data unavailable. Try again.';
     }
@@ -244,7 +244,7 @@ details .prose{margin-top:10px}
   $('unlock').addEventListener('click', () => unlock($('pass').value.trim(), true));
   $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') unlock($('pass').value.trim(), true); });
   $('refresh').addEventListener('click', async () => {
-    try { desk = await decryptEnvelope(sessionStorage.getItem('csd_pass') || ''); renderDesk(); }
+    try { desk = await decryptEnvelope(sessionStorage.getItem('csd_pass') || ''); await renderDesk(); }
     catch { $('err').textContent = 'Session expired — please unlock again.'; lockNow(); }
   });
   function lockNow(){
